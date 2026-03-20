@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kloktrainer Praktijkonderwijs</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --dark: #0f172a;
+      --accent: #2563eb;
+      --good-bg: #dcfce7;
+      --good-text: #166534;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+      --soft: #f8fafc;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827, #334155);
+      color: white;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px 0;
+      font-size: 2rem;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      color: #e5e7eb;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: white;
+      padding: 8px;
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .tab-btn.active {
+      background: var(--dark);
+      color: white;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 2px solid var(--line);
+      background: white;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .btn.active, .btn.primary {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice {
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .choice.correct {
+      background: var(--good-bg);
+      border-color: #16a34a;
+      color: var(--good-text);
+    }
+
+    .choice.wrong {
+      background: var(--bad-bg);
+      border-color: #dc2626;
+      color: var(--bad-text);
+    }
+
+    .info {
+      background: var(--soft);
+      border-radius: 18px;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .feedback.good {
+      background: var(--good-bg);
+      color: var(--good-text);
+      border-radius: 18px;
+      padding: 14px;
+      font-weight: 700;
+    }
+
+    .feedback.bad {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      border-radius: 18px;
+      padding: 14px;
+      font-weight: 700;
+    }
+
+    .warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 0.96rem;
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .scorebox {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #e5e7eb;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .clock-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .big-time {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 4px 0;
+    }
+
+    .range-wrap {
+      margin-bottom: 22px;
+    }
+
+    .range-wrap label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    video, img {
+      width: 100%;
+      display: block;
+      border-radius: 22px;
+      background: black;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .tip {
+      background: var(--soft);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .tabs { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-2-equal, .grid-3, .footer-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.6rem; }
+      .big-time { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="pill">Kloktrainer Praktijkonderwijs</div>
+      <h1>Leren klok kijken zonder gedoe</h1>
+      <p>Oefen met analoge en digitale tijd. Werk met hele uren, halve uren, kwartieren en minuten per 5. Gebruik op je telefoon ook de camera-hulp om een echte klok snel om te zetten naar digitale tijd.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="oefenen">Oefenen</button>
+      <button class="tab-btn" data-tab="bouwen">Zelf maken</button>
+      <button class="tab-btn" data-tab="scan">Camera-hulp</button>
+      <button class="tab-btn" data-tab="les">Lesidee</button>
+    </div>
+
+    <section id="oefenen" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom: 12px;">
+            <h2>Oefenen</h2>
+            <div class="scorebox">
+              <div class="badge" id="roundBadge">Ronde 1</div>
+              <div class="badge" id="scoreBadge">Score 0</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom: 10px;">
+            <button class="btn active" id="modeAnalogBtn">Analoog → digitaal</button>
+            <button class="btn" id="modeTextBtn">Digitaal → kloktaal</button>
+          </div>
+
+          <div class="row" style="margin-bottom: 16px;">
+            <button class="btn" data-level="hele">Hele uren</button>
+            <button class="btn" data-level="halve">Hele + halve uren</button>
+            <button class="btn active" data-level="kwarten">Met kwartieren</button>
+            <button class="btn" data-level="minuten">Met minuten per 5</button>
+          </div>
+
+          <div class="clock-wrap">
+            <svg id="practiceClock" width="320" height="320" viewBox="0 0 320 320"></svg>
+          </div>
+
+          <div class="info" id="practiceInstruction">Kijk naar de klok. Kies de juiste digitale tijd.</div>
+        </div>
+
+        <div class="card">
+          <h2>Antwoorden</h2>
+          <div class="choice-grid" id="choices"></div>
+          <div id="feedbackBox" style="margin-top: 14px;"></div>
+          <div id="answerBox" style="margin-top: 14px;"></div>
+          <div id="nextWrap" style="margin-top: 14px;"></div>
+
+          <div class="progress-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:0.92rem; color:#6b7280; margin-bottom:6px;">
+              <span>Voortgang</span>
+              <span id="progressText">0/10</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bouwen" class="tab-panel">
+      <div class="grid-2-equal">
+        <div class="card">
+          <h2>Zelf tijd maken</h2>
+          <div class="range-wrap">
+            <label for="hourSlider">Uur: <span id="hourValue">08</span></label>
+            <input type="range" id="hourSlider" min="0" max="23" step="1" value="8">
+          </div>
+          <div class="range-wrap">
+            <label for="minuteSlider">Minuten: <span id="minuteValue">30</span></label>
+            <input type="range" id="minuteSlider" min="0" max="55" step="5" value="30">
+          </div>
+          <div class="info">
+            <div>Digitale tijd</div>
+            <div class="big-time" id="buildDigital">08:30</div>
+            <div id="buildText">half 9</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Analoog voorbeeld</h2>
+          <div class="clock-wrap">
+            <svg id="buildClock" width="320" height="320" viewBox="0 0 320 320"></svg>
+          </div>
+          <div class="info">Sleep de schuiven en kijk wat er met de klok gebeurt.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scan" class="tab-panel">
+      <div class="grid-2-equal">
+        <div class="card">
+          <h2>Scanhulp voor een echte klok</h2>
+          <div class="info" style="margin-bottom: 12px;">Richt je camera op een klok, bijvoorbeeld een stationsklok. Maak een foto. Zet daarna de tijd met de schuiven goed. De app zet dit direct om naar digitale tijd.</div>
+
+          <div class="row" style="margin-bottom: 12px;">
+            <button class="btn primary" id="cameraToggleBtn">Camera aan</button>
+            <button class="btn" id="captureBtn">Foto maken</button>
+          </div>
+
+          <div id="cameraError" class="feedback bad" style="display:none; margin-bottom: 12px;"></div>
+
+          <video id="video" autoplay playsinline muted></video>
+          <img id="snapshot" alt="Gemaakte klokfoto" style="display:none; margin-top:12px;">
+          <canvas id="canvas" style="display:none;"></canvas>
+
+          <div class="card" style="box-shadow:none; background:var(--soft); margin-top: 14px; padding: 14px;">
+            <div class="range-wrap">
+              <label for="scanHour">Geschat uur: <span id="scanHourValue">10</span></label>
+              <input type="range" id="scanHour" min="0" max="23" step="1" value="10">
+            </div>
+            <div class="range-wrap" style="margin-bottom:0;">
+              <label for="scanMinute">Geschatte minuten: <span id="scanMinuteValue">10</span></label>
+              <input type="range" id="scanMinute" min="0" max="55" step="5" value="10">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Omzetting</h2>
+          <div class="clock-wrap">
+            <svg id="scanClock" width="320" height="320" viewBox="0 0 320 320"></svg>
+          </div>
+          <div class="info" style="text-align:center;">
+            <div>Digitale tijd</div>
+            <div class="big-time" id="scanDigital">10:10</div>
+            <div id="scanText">10 over tien</div>
+          </div>
+          <div class="warn" style="margin-top:14px;">Deze modus is een praktische herkenhulp. Volledig automatisch herkennen van een echte stationsklok vraagt extra beeldherkenning en werkt in een gewone browser niet altijd betrouwbaar.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="les" class="tab-panel">
+      <div class="card">
+        <h2>Werkwijze in de les</h2>
+        <div class="grid-3">
+          <div class="tip">
+            <h3>1. Eerst begrijpen</h3>
+            <p>Laat leerlingen eerst met hele uren, halve uren en kwartieren werken. Bouw daarna pas minuten op.</p>
+          </div>
+          <div class="tip">
+            <h3>2. Dan oefenen</h3>
+            <p>Gebruik de oefenstand. Laat leerlingen 10 rondes doen en hun score opschrijven.</p>
+          </div>
+          <div class="tip">
+            <h3>3. Dan echt toepassen</h3>
+            <p>Gebruik de scanhulp bij een klok in school, op straat of op een station. Zo wordt het herkenbaar en realistisch.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="footer-grid">
+      <div class="card">
+        <h3>Sterk aan deze app</h3>
+        <p>Duidelijk, rustig en niet kinderachtig. De app werkt goed op laptop en telefoon.</p>
+      </div>
+      <div class="card">
+        <h3>Praktisch oefenen</h3>
+        <p>Leerlingen zien direct de koppeling tussen klok, kloktaal en digitale tijd.</p>
+      </div>
+      <div class="card">
+        <h3>Eerlijk punt</h3>
+        <p>Volledig automatisch klokken herkennen zit niet in deze versie. Daarvoor heb je extra beeldherkenning of een aparte AI-oplossing nodig.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function pad(value) {
+      return String(value).padStart(2, '0');
+    }
+
+    function to12Hour(hour24, minute) {
+      const period = hour24 >= 12 ? 'PM' : 'AM';
+      let h = hour24 % 12;
+      if (h === 0) h = 12;
+      return { hour: h, minute, period };
+    }
+
+    function timeLabelDutch(hour24, minute) {
+      const nextHour = (hour24 + 1) % 24;
+      const hNow = to12Hour(hour24, 0).hour;
+      const hNext = to12Hour(nextHour, 0).hour;
+      const names = {
+        0: 'nul', 1: 'een', 2: 'twee', 3: 'drie', 4: 'vier', 5: 'vijf',
+        6: 'zes', 7: 'zeven', 8: 'acht', 9: 'negen', 10: 'tien', 11: 'elf', 12: 'twaalf'
+      };
+      if (minute === 0) return hNow + ' uur';
+      if (minute === 15) return 'kwart over ' + names[hNow];
+      if (minute === 30) return 'half ' + names[hNext];
+      if (minute === 45) return 'kwart voor ' + names[hNext];
+      if (minute < 30) return minute + ' over ' + names[hNow];
+      return (60 - minute) + ' voor ' + names[hNext];
+    }
+
+    function angleFromHourMinute(hour24, minute) {
+      const h = hour24 % 12;
+      return {
+        minuteAngle: minute * 6,
+        hourAngle: h * 30 + minute * 0.5
+      };
+    }
+
+    function drawClock(svgId, hour24, minute) {
+      const svg = document.getElementById(svgId);
+      const size = 320;
+      const radius = 160;
+      const { hourAngle, minuteAngle } = angleFromHourMinute(hour24, minute);
+
+      function point(angle, length) {
+        const rad = ((angle - 90) * Math.PI) / 180;
+        return {
+          x: radius + Math.cos(rad) * length,
+          y: radius + Math.sin(rad) * length
+        };
+      }
+
+      let html = '';
+      html += `<circle cx="${radius}" cy="${radius}" r="156" fill="white" stroke="#111827" stroke-width="4"></circle>`;
+
+      for (let i = 0; i < 60; i++) {
+        const angle = ((i * 6) - 90) * (Math.PI / 180);
+        const outer = radius - 10;
+        const inner = i % 5 === 0 ? radius - 28 : radius - 18;
+        html += `<line x1="${radius + Math.cos(angle) * inner}" y1="${radius + Math.sin(angle) * inner}" x2="${radius + Math.cos(angle) * outer}" y2="${radius + Math.sin(angle) * outer}" stroke="#111827" stroke-width="${i % 5 === 0 ? 3 : 1.5}"></line>`;
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const angle = ((i * 30) - 60) * (Math.PI / 180);
+        const tx = radius + Math.cos(angle) * (radius - 44);
+        const ty = radius + Math.sin(angle) * (radius - 44);
+        html += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="700" fill="#111827">${i + 1}</text>`;
+      }
+
+      const hp = point(hourAngle, 72);
+      const mp = point(minuteAngle, 112);
+      html += `<line x1="${radius}" y1="${radius}" x2="${hp.x}" y2="${hp.y}" stroke="#111827" stroke-width="7" stroke-linecap="round"></line>`;
+      html += `<line x1="${radius}" y1="${radius}" x2="${mp.x}" y2="${mp.y}" stroke="#111827" stroke-width="5" stroke-linecap="round"></line>`;
+      html += `<circle cx="${radius}" cy="${radius}" r="6" fill="#111827"></circle>`;
+
+      svg.innerHTML = html;
+    }
+
+    function generateTime(level) {
+      const hour24 = Math.floor(Math.random() * 24);
+      let minute = 0;
+      if (level === 'hele') minute = 0;
+      if (level === 'halve') minute = Math.random() < 0.5 ? 0 : 30;
+      if (level === 'kwarten') {
+        const mins = [0, 15, 30, 45];
+        minute = mins[Math.floor(Math.random() * mins.length)];
+      }
+      if (level === 'minuten') {
+        minute = Math.floor(Math.random() * 12) * 5;
+      }
+      return { hour24, minute };
+    }
+
+    function randomDistractors(correct, mode) {
+      const set = new Set([correct]);
+      const minutePool = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+      while (set.size < 4) {
+        const hour = Math.floor(Math.random() * 24);
+        const minute = minutePool[Math.floor(Math.random() * minutePool.length)];
+        if (mode === 'analoog-naar-digitaal') {
+          set.add(`${pad(hour)}:${pad(minute)}`);
+        } else {
+          set.add(timeLabelDutch(hour, minute));
+        }
+      }
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    const state = {
+      mode: 'analoog-naar-digitaal',
+      level: 'kwarten',
+      round: 1,
+      score: 0,
+      selected: '',
+      reveal: false,
+      current: generateTime('kwarten')
+    };
+
+    function currentCorrectDigital() {
+      return `${pad(state.current.hour24)}:${pad(state.current.minute)}`;
+    }
+
+    function currentCorrectText() {
+      return timeLabelDutch(state.current.hour24, state.current.minute);
+    }
+
+    function renderPractice() {
+      drawClock('practiceClock', state.current.hour24, state.current.minute);
+      document.getElementById('roundBadge').textContent = `Ronde ${state.round}`;
+      document.getElementById('scoreBadge').textContent = `Score ${state.score}`;
+      document.getElementById('practiceInstruction').textContent =
+        state.mode === 'analoog-naar-digitaal'
+          ? 'Kijk naar de klok. Kies de juiste digitale tijd.'
+          : 'Kijk naar de klok. Kies de juiste kloktaal.';
+
+      const correct = state.mode === 'analoog-naar-digitaal' ? currentCorrectDigital() : currentCorrectText();
+      const options = randomDistractors(correct, state.mode);
+      const choices = document.getElementById('choices');
+      choices.innerHTML = '';
+
+      options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(option, btn, correct);
+        choices.appendChild(btn);
+      });
+
+      document.getElementById('feedbackBox').innerHTML = '';
+      document.getElementById('answerBox').innerHTML = '';
+      document.getElementById('nextWrap').innerHTML = '';
+      document.getElementById('progressText').textContent = `${Math.min(state.round - 1, 10)}/10`;
+      document.getElementById('progressFill').style.width = `${Math.min((state.round - 1) * 10, 100)}%`;
+    }
+
+    function checkAnswer(value, clickedButton, correct) {
+      if (state.reveal) return;
+      state.selected = value;
+      state.reveal = true;
+      const allChoices = document.querySelectorAll('.choice');
+      allChoices.forEach(btn => {
+        if (btn.textContent === correct) btn.classList.add('correct');
+        if (btn.textContent === value && value !== correct) btn.classList.add('wrong');
+        btn.disabled = true;
+      });
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const answerBox = document.getElementById('answerBox');
+      const nextWrap = document.getElementById('nextWrap');
+
+      if (value === correct) {
+        state.score++;
+        feedbackBox.innerHTML = `<div class="feedback good">Goed gedaan. Dit klopt.</div>`;
+      } else {
+        feedbackBox.innerHTML = `<div class="feedback bad">Niet goed. Het juiste antwoord is ${correct}.</div>`;
+      }
+
+      answerBox.innerHTML = `<div class="info"><div><strong>Digitaal:</strong> ${currentCorrectDigital()}</div><div><strong>Kloktaal:</strong> ${currentCorrectText()}</div></div>`;
+      nextWrap.innerHTML = `<button class="btn primary" id="nextBtn">Volgende opdracht</button>`;
+      document.getElementById('nextBtn').onclick = nextRound;
+      document.getElementById('scoreBadge').textContent = `Score ${state.score}`;
+    }
+
+    function nextRound() {
+      state.round++;
+      state.selected = '';
+      state.reveal = false;
+      state.current = generateTime(state.level);
+      renderPractice();
+    }
+
+    document.getElementById('modeAnalogBtn').onclick = function() {
+      state.mode = 'analoog-naar-digitaal';
+      this.classList.add('active');
+      document.getElementById('modeTextBtn').classList.remove('active');
+      state.current = generateTime(state.level);
+      state.reveal = false;
+      renderPractice();
+    };
+
+    document.getElementById('modeTextBtn').onclick = function() {
+      state.mode = 'digitaal-naar-taal';
+      this.classList.add('active');
+      document.getElementById('modeAnalogBtn').classList.remove('active');
+      state.current = generateTime(state.level);
+      state.reveal = false;
+      renderPractice();
+    };
+
+    document.querySelectorAll('[data-level]').forEach(btn => {
+      btn.onclick = function() {
+        document.querySelectorAll('[data-level]').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        state.level = this.dataset.level;
+        state.current = generateTime(state.level);
+        state.reveal = false;
+        renderPractice();
+      };
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(this.dataset.tab).classList.add('active');
+      };
+    });
+
+    const hourSlider = document.getElementById('hourSlider');
+    const minuteSlider = document.getElementById('minuteSlider');
+
+    function updateBuildClock() {
+      const hour = Number(hourSlider.value);
+      const minute = Number(minuteSlider.value);
+      document.getElementById('hourValue').textContent = pad(hour);
+      document.getElementById('minuteValue').textContent = pad(minute);
+      document.getElementById('buildDigital').textContent = `${pad(hour)}:${pad(minute)}`;
+      document.getElementById('buildText').textContent = timeLabelDutch(hour, minute);
+      drawClock('buildClock', hour, minute);
+    }
+
+    hourSlider.oninput = updateBuildClock;
+    minuteSlider.oninput = updateBuildClock;
+
+    const scanHour = document.getElementById('scanHour');
+    const scanMinute = document.getElementById('scanMinute');
+
+    function updateScanClock() {
+      const hour = Number(scanHour.value);
+      const minute = Number(scanMinute.value);
+      document.getElementById('scanHourValue').textContent = pad(hour);
+      document.getElementById('scanMinuteValue').textContent = pad(minute);
+      document.getElementById('scanDigital').textContent = `${pad(hour)}:${pad(minute)}`;
+      document.getElementById('scanText').textContent = timeLabelDutch(hour, minute);
+      drawClock('scanClock', hour, minute);
+    }
+
+    scanHour.oninput = updateScanClock;
+    scanMinute.oninput = updateScanClock;
+
+    let stream = null;
+    const video = document.getElementById('video');
+    const snapshot = document.getElementById('snapshot');
+    const canvas = document.getElementById('canvas');
+    const cameraToggleBtn = document.getElementById('cameraToggleBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const cameraError = document.getElementById('cameraError');
+
+    async function startCamera() {
+      try {
+        cameraError.style.display = 'none';
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        video.style.display = 'block';
+        snapshot.style.display = 'none';
+        cameraToggleBtn.textContent = 'Camera uit';
+      } catch (e) {
+        cameraError.textContent = 'Camera openen lukt niet. Controleer toestemming op je telefoon of laptop.';
+        cameraError.style.display = 'block';
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      cameraToggleBtn.textContent = 'Camera aan';
+    }
+
+    cameraToggleBtn.onclick = async function() {
+      if (stream) stopCamera();
+      else await startCamera();
+    };
+
+    captureBtn.onclick = function() {
+      if (!stream) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      snapshot.src = canvas.toDataURL('image/png');
+      snapshot.style.display = 'block';
+      video.style.display = 'none';
+    };
+
+    renderPractice();
+    updateBuildClock();
+    updateScanClock();
+  </script>
+</body>
+</html>
